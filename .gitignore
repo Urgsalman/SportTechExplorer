@@ -1,0 +1,5 @@
+venv/
+__pycache__/
+*.pyc
+.env
+data/  # Optionnel : si tes vidéos/PDFs sont trop lourds

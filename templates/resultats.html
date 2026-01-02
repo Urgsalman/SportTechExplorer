@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Résultats - SportTech Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2ecc71; 
+            --primary-dark: #27ae60;
+            --secondary: #3498db;
+            --video: #e67e22;     
+            --image: #9b59b6;    
+            --dark: #0f172a;     
+            --light: #f8fafc;     
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.4);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: url("/static/background_resultats.png") center/cover no-repeat fixed;
+            color: var(--dark);
+            background-color: var(--light);
+        }
+
+        .header-bar {
+            background: rgba(15, 23, 42, 0.75); 
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 25px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 0 25px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            color: white;
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+
+        .query-highlight {
+            color: var(--primary);
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(46, 204, 113, 0.4);
+        }
+
+        .back-link {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+            transform: translateX(-5px);
+        }
+
+        .filter-container {
+            margin: 40px 0;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 12px 28px;
+            border-radius: 50px;
+            border: none;
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--dark);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(255,255,255,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .filter-btn:hover:not(.active) {
+            transform: translateY(-3px);
+            color: var(--primary-dark);
+            background: white;
+            box-shadow: 0 8px 25px rgba(46, 204, 113, 0.25);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 8px 25px rgba(46, 204, 113, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .results-grid {
+            display: grid;
+            gap: 25px;
+            margin-bottom: 60px;
+        }
+
+        .result-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: slideUpFade 0.6s ease-out forwards;
+            opacity: 0;
+            position: relative;
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            border-color: rgba(255,255,255,0.6);
+        }
+
+        .score-badge {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .card-content h2 {
+            margin: 15px 0;
+            font-size: 1.5rem;
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        .card-content p {
+            color: #475569;
+            margin-bottom: 25px;
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        /* Tags */
+        .tag {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: white;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+        .tag.pdf { background: linear-gradient(135deg, var(--secondary), #2980b9); box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3); }
+        .tag.video { background: linear-gradient(135deg, var(--video), #d35400); box-shadow: 0 4px 15px rgba(230, 126, 34, 0.3); }
+        .tag.image { background: linear-gradient(135deg, var(--image), #8e44ad); box-shadow: 0 4px 15px rgba(155, 89, 182, 0.3); }
+
+        /* Boutons d'action */
+        .action-btn {
+            padding: 14px 28px;
+            border-radius: 16px;
+            border: none;
+            background: var(--dark);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-btn:hover {
+            background: #1e293b;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.2);
+        }
+
+        video {
+            width: 100%;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header-bar">
+        <div class="container header-content">
+            <h1>Résultats pour : <span class="query-highlight">{{ query }}</span></h1>
+            <a href="/" class="back-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                Nouvelle recherche
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterResults('ALL', event)">Tous les résultats</button>
+            <button class="filter-btn" onclick="filterResults('PDF', event)">Documents PDF</button>
+            <button class="filter-btn" onclick="filterResults('VIDEO', event)">Vidéos & Replays</button>
+            <button class="filter-btn" onclick="filterResults('IMAGE', event)">Images</button>
+        </div>
+
+        <div class="results-grid" id="resultsGrid">
+            {% for r in results %}
+            <div class="result-card" data-type="{{ r.type }}" style="animation-delay: {{ loop.index0 * 0.1 }}s;">
+                <div class="score-badge">Score : {{ r.score }}</div>
+                
+                <div class="card-content">
+                    <span class="tag {{ r.type|lower }}">{{ r.type }}</span>
+                    <h2>{{ r.title }}</h2>
+                    <p>{{ r.description }}</p>
+
+                    {% if r.type == "VIDEO" %}
+                        <video controls>
+                            <source src="/data/videos/{{ r.filename }}" type="video/mp4">
+                            Votre navigateur ne supporte pas la vidéo.
+                        </video>
+                    {% else %}
+                        <a href="/data/{{ r.type|lower }}s/{{ r.filename }}" target="_blank" style="text-decoration: none;">
+                            <button class="action-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                                Ouvrir la ressource
+                            </button>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        function filterResults(type, event) {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const cards = document.querySelectorAll('.result-card');
+            cards.forEach(card => {
+                if (type === 'ALL' || card.getAttribute('data-type') === type) {
+                    card.style.display = 'block';
+
+                    card.style.animation = 'none';
+                    card.offsetHeight; 
+                    card.style.animation = 'slideUpFade 0.5s ease-out forwards';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
